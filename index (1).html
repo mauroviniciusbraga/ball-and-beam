@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ball and Beam - Apresentação</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/theme/simple.css">
+  <style>
+    .reveal h1, .reveal h2, .reveal h3 { text-transform: none; }
+    .reveal section { text-align: left; }
+    .reveal .center { text-align: center; }
+    .small { font-size: 0.7em; }
+    .sim-container { background: #f8f8f8; border: 1px solid #ddd; padding: 10px; margin: 10px 0; }
+    canvas { background: #fff; border: 1px solid #ccc; display: block; margin: 10px auto; }
+    .controls label { display: inline-block; margin-right: 15px; font-size: 0.8em; }
+    .controls input { width: 60px; }
+    table { font-size: 0.75em; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <section class="center">
+        <h1>Modelagem, Projeto de Controlador PID e Validação Experimental</h1>
+        <h2>Sistema <em>Ball and Beam</em> com Pista em “V”</h2>
+        <p><br>Ana Karlla Ferreira Oliveira<br>Mauro Vinicius Braga da Cunha</p>
+        <p class="small">Faculdade de Engenharia Elétrica<br>Universidade Federal do Pará – Tucuruí</p>
+      </section>
+
+      <section>
+        <h2>Introdução</h2>
+        <ul>
+          <li>Sistema clássico de controle: planta instável com dois integradores</li>
+          <li>Esfera oca sobre pista em “V” (raio efetivo de rolamento diferente)</li>
+          <li>Acionamento por servomotor GS-5515MG via mecanismo braço-haste</li>
+          <li>Realimentação por sensor ultrassônico HC-SR04</li>
+          <li>Controle embarcado em Arduino Uno</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Objetivos</h2>
+        <ul>
+          <li>Modelar a planta (esfera oca + cinemática do mecanismo)</li>
+          <li>Projetar controlador PID por alocação de polos</li>
+          <li>Verificar estabilidade nominal (Routh-Hurwitz)</li>
+          <li>Validar experimentalmente na bancada</li>
+          <li>Discutir diferenças entre teoria e prática</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Modelagem</h2>
+        <ul>
+          <li>Esfera oca de parede fina → \( J = \frac{2}{3}mR^2 \)</li>
+          <li>Pista em “V” (90°) → raio efetivo \( r = R \sin(\phi/2) \)</li>
+          <li>Linearização: \( G_{barra}(s) = 4{,}20 / s^2 \)</li>
+          <li>Cinemática: \( K_{mec} \approx 0{,}29 \)</li>
+          <li><strong>Planta global:</strong> \( G(s) = \dfrac{1{,}216}{s^2} \)</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Projeto do PID</h2>
+        <ul>
+          <li>Especificações: \( M_p < 1\% \), \( t_s^{2\%} < 3 \) s</li>
+          <li>\( \xi = 0{,}87 \), \( \omega_n = 1{,}74 \) rad/s</li>
+          <li>Terceiro polo em \( -0{,}10 \) rad/s</li>
+          <li>Ganhos obtidos: \( K_P = 2{,}74 \), \( K_I = 0{,}25 \), \( K_D = 2{,}57 \)</li>
+          <li>Estabilidade verificada por Routh-Hurwitz</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Implementação</h2>
+        <ul>
+          <li>Arduino Uno, amostragem de 50 ms</li>
+          <li>Zona morta de \( \pm 5 \) cm em torno de 36,5 cm</li>
+          <li>Anti-windup na integral (só perto da faixa, limitada a \( \pm 10^\circ \))</li>
+          <li>Comando em graus inteiros, limites do servo 68°–190°</li>
+          <li>Diferença importante: ganhos aplicados em cm/° (malha ≈ 1,75× mais agressiva)</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Resultados Experimentais</h2>
+        <ul>
+          <li>Três ensaios: esfera capturada e mantida na zona morta</li>
+          <li>Erros finais inferiores a 1,2 cm</li>
+          <li>Saturações frequentes do servo antes da captura</li>
+          <li>Causas: leituras espúrias do HC-SR04, derivada sem filtro e ganho elevado</li>
+          <li>Estabilização em faixa (não em ponto)</li>
+        </ul>
+      </section>
+
+      <section class="center">
+        <h2>Simulação Interativa</h2>
+        <p>Simulador completo com planta ideal, controlador do código embarcado,<br>gráficos, zona morta, anti-windup e ajuste de ganhos ao vivo.</p>
+        <p><br><a href="simulador.html" target="_blank" style="font-size:1.3em; padding:12px 24px; background:#0b6e8f; color:#fff; border-radius:6px; text-decoration:none;">Abrir Simulador Completo</a></p>
+        <p class="small">Abre em uma nova aba</p>
+      </section>
+
+      <section>
+        <h2>Considerações Finais</h2>
+        <ul>
+          <li>Modelagem e projeto de controle bem fundamentados</li>
+          <li>Validação experimental bem-sucedida dentro das limitações da bancada</li>
+          <li>Principais melhorias sugeridas:
+            <ul>
+              <li>Filtragem do sensor (mediana / descarte de outliers)</li>
+              <li>Filtro na ação derivativa</li>
+              <li>Conversão correta de unidades (m e rad)</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <section class="center">
+        <h2>Obrigado!</h2>
+        <p>Perguntas?</p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: true,
+      transition: 'slide'
+    });
+
+    // Simulador
+    const canvas = document.getElementById('beamCanvas');
+    const ctx = canvas.getContext('2d');
+    const info = document.getElementById('info');
+
+    let y = 20;          // cm
+    let v = 0;           // cm/s
+    let integral = 0;
+    let erroAnt = 0;
+    let running = true;
+
+    const K = 2.122;     // cm/s²/°
+    const Ts = 0.05;
+    const zona = 5.0;
+    const servoCentro = 97;
+    const servoMin = 68;
+    const servoMax = 190;
+
+    function getParams() {
+      return {
+        kp: parseFloat(document.getElementById('kp').value) || 2.74,
+        ki: parseFloat(document.getElementById('ki').value) || 0.25,
+        kd: parseFloat(document.getElementById('kd').value) || 2.57,
+        setpoint: parseFloat(document.getElementById('setpoint').value) || 36.5
+      };
+    }
+
+    function step() {
+      if (!running) return;
+      const p = getParams();
+      const erro = p.setpoint - y;
+
+      let u = 0;
+      if (Math.abs(erro) <= zona) {
+        integral = 0;
+        u = 0;
+      } else {
+        const pid_p = p.kp * erro;
+        if (Math.abs(erro) < zona + 3) {
+          integral = Math.max(-10, Math.min(10, integral + p.ki * erro * Ts));
+        } else {
+          integral = 0;
+        }
+        const pid_d = p.kd * (erro - erroAnt) / Ts;
+        u = pid_p + integral + pid_d;
+      }
+      erroAnt = erro;
+
+      // Saturação e arredondamento
+      let angulo = Math.round(servoCentro + u);
+      angulo = Math.max(servoMin, Math.min(servoMax, angulo));
+      const u_real = angulo - servoCentro;
+
+      // Dinâmica da planta ideal
+      const acc = K * u_real;
+      v += acc * Ts;
+      y += v * Ts;
+      y = Math.max(0, Math.min(66, y));
+
+      info.textContent = `Posição: ${y.toFixed(1)} cm | Erro: ${erro.toFixed(1)} cm | Comando: ${angulo}° (${u_real.toFixed(0)}°)`;
+
+      draw(y, p.setpoint, angulo);
+    }
+
+    function draw(pos, sp, ang) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const scale = canvas.width / 66;
+      const beamY = 100;
+
+      // Beam
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(20, beamY);
+      ctx.lineTo(canvas.width - 20, beamY);
+      ctx.stroke();
+
+      // Setpoint zone
+      ctx.fillStyle = 'rgba(0, 180, 0, 0.15)';
+      ctx.fillRect(20 + (sp - zona) * scale, beamY - 30, zona * 2 * scale, 60);
+
+      // Setpoint line
+      ctx.strokeStyle = '#0a0';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(20 + sp * scale, beamY - 40);
+      ctx.lineTo(20 + sp * scale, beamY + 40);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ball
+      const bx = 20 + pos * scale;
+      ctx.fillStyle = '#3a7';
+      ctx.beginPath();
+      ctx.arc(bx, beamY - 18, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#222';
+      ctx.stroke();
+
+      // Servo indicator
+      ctx.fillStyle = '#555';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(`Servo: ${ang}°`, 20, 30);
+    }
+
+    document.getElementById('resetBtn').onclick = () => {
+      y = 20; v = 0; integral = 0; erroAnt = 0;
+    };
+    document.getElementById('nominalBtn').onclick = () => {
+      document.getElementById('kp').value = 1.57;
+      document.getElementById('ki').value = 0.143;
+      document.getElementById('kd').value = 1.473;
+    };
+
+    setInterval(step, 50);
+  </script>
+</body>
+</html>
